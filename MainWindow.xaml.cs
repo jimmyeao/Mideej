@@ -169,6 +169,10 @@ public partial class MainWindow : Window
 
         _notifyIcon?.Dispose();
         Console.WriteLine("[MainWindow.Closing] Window closing handler complete");
+
+        // Ensure the application fully shuts down (other windows like the overlay
+        // may keep the process alive under the default OnLastWindowClose mode)
+        System.Windows.Application.Current.Shutdown();
     }
 
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
