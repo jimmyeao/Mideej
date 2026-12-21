@@ -1,0 +1,47 @@
+<Project>
+  <!-- Run in an empty staging directory with only publish/ and this reviewed recipe.
+       Sign the generated launcher and app before running Package. -->
+  <PropertyGroup>
+    <Feed>https://thfhaappstore.blob.core.windows.net/mideej/</Feed>
+    <Folder>Application Files\Mideej_$(ReleaseVersion.Replace('.', '_'))</Folder>
+    <Manifest>$(Folder)\Mideej.dll.manifest</Manifest>
+  </PropertyGroup>
+
+  <Target Name="Launcher">
+    <ItemGroup>
+      <App Include="publish\Mideej.exe" TargetPath="Mideej.exe" />
+    </ItemGroup>
+    <GenerateLauncher AssemblyName="Mideej.exe" EntryPoint="@(App)"
+                      OutputPath="publish\" VisualStudioVersion="$(VisualStudioVersion)" />
+  </Target>
+
+  <Target Name="Package">
+    <ItemGroup>
+      <Source Include="$(MSBuildProjectDirectory)\publish\**\*"
+               Exclude="$(MSBuildProjectDirectory)\publish\Launcher.exe" />
+      <Entry Include="publish\Launcher.exe" TargetPath="Launcher.exe" />
+      <Application Include="site\$(Manifest)" TargetPath="$(Manifest)" />
+      <Runtime Include="Microsoft.NetCore.DesktopRuntime.9.0.x64" Install="true" />
+    </ItemGroup>
+    <AssignTargetPath Files="@(Source)" RootFolder="$(MSBuildProjectDirectory)\publish">
+      <Output TaskParameter="AssignedFiles" ItemName="Payload" />
+    </AssignTargetPath>
+    <MakeDir Directories="site\$(Folder)" />
+    <Copy SourceFiles="publish\appicon.ico" DestinationFolder="." />
+    <GenerateApplicationManifest ManifestType="ClickOnce" AssemblyName="Mideej.exe"
+        AssemblyVersion="$(ReleaseVersion)" Platform="AnyCPU" TargetFrameworkVersion="v4.5"
+        LauncherBasedDeployment="true" EntryPoint="@(Entry)" Files="@(Payload)"
+        OSVersion="5.1.2600.0" IconFile="appicon.ico" OutputManifest="@(Application)" />
+    <Copy SourceFiles="@(Payload);@(Entry)"
+          DestinationFiles="@(Payload->'site\$(Folder)\%(TargetPath).deploy');@(Entry->'site\$(Folder)\%(Filename)%(Extension).deploy')" />
+    <GenerateDeploymentManifest AssemblyName="Mideej.application" AssemblyVersion="$(ReleaseVersion)"
+        Platform="AnyCPU" Product="Mideej" Publisher="Mideej" TargetFrameworkVersion="v4.5"
+        TargetFrameworkMoniker=".NETFramework,Version=v4.5" LauncherBasedDeployment="true"
+        Install="true" MapFileExtensions="true" UpdateEnabled="true" UpdateMode="Foreground"
+        DeploymentUrl="$(Feed)Mideej.application" EntryPoint="@(Application)"
+        OutputManifest="site\Mideej.application" />
+    <GenerateBootstrapper ApplicationFile="Mideej.application" ApplicationName="Mideej"
+        ApplicationUrl="$(Feed)" BootstrapperItems="@(Runtime)" ComponentsLocation="HomeSite"
+        Culture="en" FallbackCulture="en" OutputPath="site\" VisualStudioVersion="$(VisualStudioVersion)" />
+  </Target>
+</Project>
