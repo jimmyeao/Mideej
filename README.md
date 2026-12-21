@@ -53,9 +53,25 @@ https://github.com/user-attachments/assets/5d78b155-1a26-405c-a27e-e7a0cd616414
 
 ### From Release
 
-1. Download the latest release from the Releases page
-2. Extract the archive to a folder of your choice
-3. Run `Mideej.exe`
+Download `setup.exe` from [Releases](https://github.com/jimmyeao/Mideej/releases)
+and run it while online. ClickOnce downloads Mideej and checks for updates
+before startup.
+
+#### For maintainers
+
+New owner-pushed tags in the form `v1.2.3.4` queue a draft. Choose a version
+higher than the current ClickOnce feed on a reviewed commit from `master`.
+The Actions artifact contains unsigned packaging inputs.
+
+The signing queue generates the launcher and signs and verifies both
+`Mideej.exe` and `Launcher.exe` before [building the manifests](installer/ClickOnce.proj).
+It then signs and verifies the web bootstrapper. Only `setup.exe` goes on
+the draft. Review changes to the workflow, recipe or file list before signing.
+
+**Keep the release in draft.** The bootstrapper loads the live feed. Feed
+deployment requires separate approval and access. Upload and verify the
+new version folder first, switch `Mideej.application` last, then verify
+the live files and an upgrade before approving publication.
 
 ### Building from Source
 
